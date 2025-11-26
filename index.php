@@ -1,31 +1,38 @@
 <?php
-// Siempre iniciar sesión
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
 require_once "db/connection.php";
 
-// Variables
-$view  = $_GET["view"] ?? 'home';
+// 1) Vista solicitada
+$view = $_GET["view"] ?? 'home';
 $error = $_GET["error"] ?? false;
 
-// Si el usuario está logueado NO puede ver login o register
-if (isset($_SESSION["usuario"]) && ($view === 'login' || $view === 'register')) {
+// 2) Definir vistas por tipo
+$protectedViews = ['welcome', 'profile', 'admin', 'admin_dashboard', 'albums'];
+$blockedForLogged = ['login', 'register'];
+
+// 3) Validar si existe la vista
+$viewFile = "views/$view.php";
+$viewExists = file_exists($viewFile);
+
+// 4) Si NO existe → mandar a home (o a un 404 real si querés)
+if (!$viewExists) {
+    $view = '404';
+    $viewFile = "views/404.php";
+}
+
+// 5) REGLA A: Usuario logueado NO debe ver login/register
+if (isset($_SESSION["user"]) && in_array($view, $blockedForLogged)) {
     header("Location: index.php?view=home");
     exit;
 }
 
-// Si NO está logueado y quiere entrar a la pantalla protegida "bienvenida" o "perfil"
-if (!isset($_SESSION["usuario"]) && ($view === 'bienvenida' || $view === 'perfil')) {
+// 6) REGLA B: Usuario NO logueado quiere acceder a vistas protegidas
+if (!isset($_SESSION["user"]) && in_array($view, $protectedViews)) {
     header("Location: index.php?view=login&error=Necesitas iniciar sesión");
     exit;
-}
-
-// Validar vista
-$viewFile = "views/$view.php";
-if (!file_exists($viewFile)) {
-    $viewFile = "views/404.php";
 }
 ?>
 <!DOCTYPE html>
@@ -37,7 +44,6 @@ if (!file_exists($viewFile)) {
     <title>Flamingo</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css">
 </head>
 
 <body class="d-flex flex-column min-vh-100">

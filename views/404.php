@@ -1,9 +1,7 @@
-<?php include 'components/header.php'; ?>
-
 <div class="container text-center mt-5">
     <h1 class="display-4 text-danger">Error al obtener los datos</h1>
     <p class="lead mt-3">
-        No pudimos cargar la información en este momento.  
+        No pudimos cargar la información en este momento.
         Por favor, intentá nuevamente más tarde.
     </p>
 
@@ -11,5 +9,3 @@
 
     <a href="index.php" class="btn btn-dark btn-lg">Volver al inicio</a>
 </div>
-
-<?php include 'components/footer.php'; ?>

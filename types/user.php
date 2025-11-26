@@ -1,150 +1,100 @@
 <?php
-require_once __DIR__ . "/conexion.php";
+require_once __DIR__ . "/../db/connection.php";
 
-class Usuario
+class User
 {
 
     private $id;
-    private $username;
-    private $pass;     // hash bcrypt
-    private $rol;
-    private $perfil;
+    private $name;
+    private $email;
+    private $password_hash;
+    private $role;
+    private $created_at;
 
-    /* -----------------------------------------------------------
-       MÉTODOS DE CONSULTA
-    -------------------------------------------------------------*/
-
-    public function obtenerTodos()
+    public function __construct($row = null)
     {
-        $db = (new Conexion())->getConexion();
-        $stmt = $db->query("SELECT * FROM usuarios");
-        return $stmt->fetchAll(PDO::FETCH_CLASS, self::class);
+        if ($row) {
+            $this->id            = $row["id"];
+            $this->name          = $row["name"];
+            $this->email         = $row["email"];
+            $this->password_hash = $row["password_hash"];
+            $this->role          = $row["role"];
+            $this->created_at    = $row["created_at"];
+        }
     }
 
-    public function obtenerUsuarioById($id)
+    /* ============================================================
+       FIND BY EMAIL
+    ============================================================ */
+    public function getByEmail($email)
     {
-        $db = (new Conexion())->getConexion();
-        $stmt = $db->prepare("SELECT * FROM usuarios WHERE id = :id LIMIT 1");
-        $stmt->execute([':id' => $id]);
-        $stmt->setFetchMode(PDO::FETCH_CLASS, self::class);
-        return $stmt->fetch();
+        $db = getDB();
+
+        $stmt = $db->prepare("SELECT * FROM users WHERE email = :email LIMIT 1");
+        $stmt->bindValue(":email", $email, SQLITE3_TEXT);
+
+        $result = $stmt->execute();
+        $row = $result->fetchArray(SQLITE3_ASSOC);
+
+        if ($row) {
+            return new User($row);
+        }
+
+        return null;
     }
 
-    public function obtenerUsuarioByUsername($username)
+    /* ============================================================
+       CREATE NEW USER
+    ============================================================ */
+    public function create($name, $email, $password_plain, $role = "user")
     {
-        $db = (new Conexion())->getConexion();
-        $stmt = $db->prepare("SELECT * FROM usuarios WHERE username = :u LIMIT 1");
-        $stmt->execute([':u' => $username]);
-        $stmt->setFetchMode(PDO::FETCH_CLASS, self::class);
-        return $stmt->fetch();
-    }
+        $db = getDB();
 
-    /* -----------------------------------------------------------
-       CRUD
-    -------------------------------------------------------------*/
+        $password_hash = password_hash($password_plain, PASSWORD_DEFAULT);
 
-    public function guardar()
-    {
-        $db = (new Conexion())->getConexion();
         $stmt = $db->prepare("
-            INSERT INTO usuarios (username, pass, rol, perfil)
-            VALUES (:username, :pass, :rol, :perfil)
+            INSERT INTO users (name, email, password_hash, role, created_at)
+            VALUES (:name, :email, :password_hash, :role, :created_at)
         ");
-        return $stmt->execute([
-            ':username' => $this->username,
-            ':pass'     => $this->pass,
-            ':rol'      => $this->rol,
-            ':perfil'   => $this->perfil
-        ]);
+
+        $stmt->bindValue(":name", $name, SQLITE3_TEXT);
+        $stmt->bindValue(":email", $email, SQLITE3_TEXT);
+        $stmt->bindValue(":password_hash", $password_hash, SQLITE3_TEXT);
+        $stmt->bindValue(":role", $role, SQLITE3_TEXT);
+        $stmt->bindValue(":created_at", date("Y-m-d H:i:s"), SQLITE3_TEXT);
+
+        return $stmt->execute();
     }
 
-    public function editar()
+    /* ============================================================
+       PASSWORD VERIFY
+    ============================================================ */
+    public function verifyPassword($plain)
     {
-        $db = (new Conexion())->getConexion();
-        $stmt = $db->prepare("
-            UPDATE usuarios 
-            SET username = :username,
-                pass = :pass,
-                rol = :rol,
-                perfil = :perfil
-            WHERE id = :id
-        ");
-        return $stmt->execute([
-            ':username' => $this->username,
-            ':pass'     => $this->pass,
-            ':rol'      => $this->rol,
-            ':perfil'   => $this->perfil,
-            ':id'       => $this->id
-        ]);
+        return password_verify($plain, $this->password_hash);
     }
 
-    public function eliminar()
-    {
-        $db = (new Conexion())->getConexion();
-        $stmt = $db->prepare("DELETE FROM usuarios WHERE id = :id");
-        return $stmt->execute([':id' => $this->id]);
-    }
-
-    /* -----------------------------------------------------------
-        PASSWORD HELPERS
-    -------------------------------------------------------------*/
-
-    public static function hashPassword($password)
-    {
-        return password_hash($password, PASSWORD_DEFAULT);
-    }
-
-    public function verificarPassword($passwordPlano)
-    {
-        return password_verify($passwordPlano, $this->pass);
-    }
-
-    /* -----------------------------------------------------------
-       Getters y setters
-    -------------------------------------------------------------*/
-
+    /* ============================================================
+       GETTERS
+    ============================================================ */
     public function getId()
     {
         return $this->id;
     }
-    public function setId($id)
+    public function getName()
     {
-        $this->id = $id;
+        return $this->name;
     }
-
-    public function getUsername()
+    public function getEmail()
     {
-        return $this->username;
+        return $this->email;
     }
-    public function setUsername($username)
+    public function getRole()
     {
-        $this->username = $username;
+        return $this->role;
     }
-
-    public function getPass()
+    public function getPasswordHash()
     {
-        return $this->pass;
-    }
-    public function setPass($passHash)
-    {
-        $this->pass = $passHash;
-    }
-
-    public function getRol()
-    {
-        return $this->rol;
-    }
-    public function setRol($rol)
-    {
-        $this->rol = $rol;
-    }
-
-    public function getPerfil()
-    {
-        return $this->perfil;
-    }
-    public function setPerfil($perfil)
-    {
-        $this->perfil = $perfil;
+        return $this->password_hash;
     }
 }

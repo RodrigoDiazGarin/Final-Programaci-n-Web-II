@@ -5,47 +5,49 @@ require_once __DIR__ . '/connection.php';
 $db = getDB();
 
 /* ============================
-   CREAR TABLA USUARIOS
+   CREATE USERS TABLE
 ============================ */
 
 $db->exec("
-CREATE TABLE IF NOT EXISTS usuarios (
+CREATE TABLE IF NOT EXISTS users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    nombre TEXT NOT NULL,
+    name TEXT NOT NULL,
     email TEXT UNIQUE NOT NULL,
     password_hash TEXT NOT NULL,
-    rol TEXT NOT NULL DEFAULT 'user',
+    role TEXT NOT NULL DEFAULT 'user',
     created_at TEXT NOT NULL
 );
 ");
 
 /* ============================
-   CREAR TABLA ALBUMES
+   CREATE ALBUMS TABLE
 ============================ */
 
 $db->exec("
-CREATE TABLE IF NOT EXISTS albumes (
+CREATE TABLE IF NOT EXISTS albums (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    nombre TEXT NOT NULL,
-    fecha_lanzamiento TEXT NOT NULL,
-    tapa_path TEXT NOT NULL
+    title TEXT NOT NULL,
+    release_date TEXT NOT NULL,
+    cover_path TEXT NOT NULL
 );
 ");
 
 /* ============================
-   INSERTAR ADMIN POR DEFECTO
+   INSERT DEFAULT ADMIN
 ============================ */
 
 $adminEmail = "admin@admin.com";
-$adminCheck = $db->querySingle("SELECT COUNT(*) FROM usuarios WHERE email = '$adminEmail'");
+$adminCheck = $db->querySingle("SELECT COUNT(*) FROM users WHERE email = '$adminEmail'");
 
 if ($adminCheck == 0) {
     $password = password_hash("admin123", PASSWORD_DEFAULT);
+
     $stmt = $db->prepare("
-        INSERT INTO usuarios (nombre, email, password_hash, rol, created_at)
-        VALUES (:nombre, :email, :password_hash, 'admin', :created_at)
+        INSERT INTO users (name, email, password_hash, role, created_at)
+        VALUES (:name, :email, :password_hash, 'admin', :created_at)
     ");
-    $stmt->bindValue(':nombre', 'Administrador');
+
+    $stmt->bindValue(':name', 'Administrator');
     $stmt->bindValue(':email', $adminEmail);
     $stmt->bindValue(':password_hash', $password);
     $stmt->bindValue(':created_at', date('Y-m-d H:i:s'));
@@ -53,20 +55,21 @@ if ($adminCheck == 0) {
 }
 
 /* ============================
-   INSERTAR ÁLBUM EJEMPLO
+   INSERT SAMPLE ALBUM
 ============================ */
 
-$albumCheck = $db->querySingle("SELECT COUNT(*) FROM albumes");
+$albumCheck = $db->querySingle("SELECT COUNT(*) FROM albums");
 
 if ($albumCheck == 0) {
     $stmt = $db->prepare("
-        INSERT INTO albumes (nombre, fecha_lanzamiento, tapa_path)
-        VALUES (:nombre, :fecha_lanzamiento, :tapa_path)
+        INSERT INTO albums (title, release_date, cover_path)
+        VALUES (:title, :release_date, :cover_path)
     ");
-    $stmt->bindValue(':nombre', 'Nuestro Nuevo Disco');
-    $stmt->bindValue(':fecha_lanzamiento', '2025-03-01');
-    $stmt->bindValue(':tapa_path', 'uploads/albumes/tapa.jpg');
+
+    $stmt->bindValue(':title', 'New Album');
+    $stmt->bindValue(':release_date', '2025-03-01');
+    $stmt->bindValue(':cover_path', 'uploads/albums/sample.jpg');
     $stmt->execute();
 }
 
-echo "Seed ejecutado correctamente.";
+echo "Seed executed successfully.";

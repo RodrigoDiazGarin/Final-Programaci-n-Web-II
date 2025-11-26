@@ -3,14 +3,12 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-$usuario = $_SESSION["usuario"] ?? false;
+$usuario = $_SESSION["user"] ?? false;
 
-var_dump($usuario);
-
-// Obtener vista actual (si existe)
+// Vista actual
 $view = $_GET["view"] ?? 'home';
 
-// Para rutas relativas correctas
+// Archivo base
 $base = "index.php";
 ?>
 <nav class="navbar navbar-expand-lg navbar-dark bg-black mb-4">
@@ -47,11 +45,11 @@ $base = "index.php";
                 </li>
             </ul>
 
-            <!-- DERECHA – LOGIN / PERFIL -->
+            <!-- DERECHA: LOGIN O PERFIL -->
             <ul class="navbar-nav">
 
                 <?php if (!$usuario): ?>
-                    <!-- BOTÓN LOGIN A LA DERECHA -->
+                    <!-- BOTÓN LOGIN -->
                     <li class="nav-item">
                         <a class="btn btn-outline-light" href="<?= $base ?>?view=login">
                             Iniciar Sesión
@@ -64,16 +62,24 @@ $base = "index.php";
                         <a class="nav-link dropdown-toggle d-flex align-items-center"
                             href="#" id="perfilDropdown" role="button" data-bs-toggle="dropdown">
 
-                            <!-- Avatar (por ahora imagen fija) -->
-                            <img src="assets/avatar.png" width="32" height="32"
-                                class="rounded-circle me-2">
+                            <!-- AVATAR SVG BOOTSTRAP -->
+                            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"
+                                fill="currentColor" class="bi bi-person-circle me-2"
+                                viewBox="0 0 16 16">
+                                <path d="M11 5a3 3 0 1 1-6 0 3 3 0 0 1 6 0" />
+                                <path fill-rule="evenodd"
+                                    d="M0 8a8 8 0 1 1 16 0A8 8 0 0 1 0 8m8-7a7 7 0 0 
+                                      0-5.468 11.37c.69-1.195 1.904-2.01 
+                                      3.356-2.01h4.224c1.452 0 2.666.815 
+                                      3.356 2.01A7 7 0 0 0 8 1" />
+                            </svg>
 
-                            <?= htmlspecialchars($usuario["nombre"]) ?>
+                            <?= htmlspecialchars($usuario["name"]) ?>
                         </a>
 
                         <ul class="dropdown-menu dropdown-menu-end">
                             <li><a class="dropdown-item" href="<?= $base ?>?view=perfil">Mi Perfil</a></li>
-                            <li><a class="dropdown-item text-danger" href="logout.php">Cerrar Sesión</a></li>
+                            <li><a class="dropdown-item text-danger" href="actions/logout.php">Cerrar Sesión</a></li>
                         </ul>
                     </li>
 

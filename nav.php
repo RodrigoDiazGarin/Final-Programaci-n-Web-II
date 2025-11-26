@@ -79,7 +79,7 @@ $base = "index.php";
 
                         <ul class="dropdown-menu dropdown-menu-end">
                             <li><a class="dropdown-item" href="<?= $base ?>?view=perfil">Mi Perfil</a></li>
-                            <li><a class="dropdown-item text-danger" href="actions/logout.php">Cerrar Sesión</a></li>
+                            <li><a class="dropdown-item text-danger" href="actions/process_logout.php">Cerrar Sesión</a></li>
                         </ul>
                     </li>
 

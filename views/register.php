@@ -4,6 +4,10 @@ $error = $_GET["error"] ?? false;
 
 <div class="container mt-5" style="max-width: 500px;">
 
+    <?php if (!empty($error)): ?>
+        <div class="alert alert-danger"><?= htmlspecialchars($error) ?></div>
+    <?php endif; ?>
+
     <h1 class="mb-4 text-center">Crear Cuenta</h1>
 
     <?php if ($error): ?>
@@ -12,7 +16,7 @@ $error = $_GET["error"] ?? false;
         </div>
     <?php endif; ?>
 
-    <form action="procesar_registro.php" method="POST" class="border p-4 rounded bg-light shadow-sm">
+    <form action="actions/process_register.php" method="POST" class="border p-4 rounded bg-light shadow-sm">
 
         <div class="mb-3">
             <label class="form-label">Nombre completo</label>

@@ -1,0 +1,15 @@
+/* Estructura general para que el footer siempre quede abajo */
+html, body {
+    height: 100%;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+}
+
+main {
+    flex: 1; /* Empuja el footer hacia abajo */
+}
+
+/* Si querés más estilos globales, acá */

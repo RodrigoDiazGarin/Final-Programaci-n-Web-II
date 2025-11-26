@@ -1,5 +1,3 @@
-<?php include 'components/header.php'; ?>
-
 <div class="container mt-4">
 
     <div class="row g-4 align-items-center">
@@ -61,5 +59,3 @@
     </div>
 
 </div>
-
-<?php include 'components/footer.php'; ?>

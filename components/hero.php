@@ -12,9 +12,9 @@
 
         <!-- Texto -->
         <div class="col-md-6 p-4">
-            <h1 class="display-5 fw-bold">Nueva Gira 2025</h1>
+            <h1 class="display-5 fw-bold">Gira Noctámubulo 2025</h1>
             <p class="fs-5">
-                Presentamos nuestro nuevo disco <strong>"Nombre del disco"</strong>.
+                Presentamos nuestro nuevo disco <strong>"Noctámbulo"</strong>.
                 Conocé todas las fechas programadas.
             </p>
             <a href="#fechas" class="btn btn-dark btn-lg">Ver fechas</a>

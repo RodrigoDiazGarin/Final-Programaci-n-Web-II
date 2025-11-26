@@ -75,6 +75,22 @@ class User
     }
 
     /* ============================================================
+       UPDATE USERS
+    ============================================================ */
+    public function updateName($id, $newName)
+    {
+        $db = getDB();
+
+        $sql = "UPDATE users SET name = :name WHERE id = :id";
+        $stmt = $db->prepare($sql);
+
+        $stmt->bindValue(":name", $newName, SQLITE3_TEXT);
+        $stmt->bindValue(":id", $id, SQLITE3_INTEGER);
+
+        return $stmt->execute() !== false;
+    }
+
+    /* ============================================================
        GETTERS
     ============================================================ */
     public function getId()

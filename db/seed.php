@@ -68,7 +68,44 @@ if ($albumCheck == 0) {
 
     $stmt->bindValue(':title', 'New Album');
     $stmt->bindValue(':release_date', '2025-03-01');
-    $stmt->bindValue(':cover_path', 'uploads/albums/sample.jpg');
+    $stmt->bindValue(':cover_path', 'uploads/albums/noctambulo.jpeg');
+    $stmt->execute();
+}
+
+/* ============================
+   INSERT EVENTS
+============================ */
+
+$db->exec("
+    CREATE TABLE IF NOT EXISTS events (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        date TEXT NOT NULL,
+        venue TEXT NOT NULL,
+        city TEXT NOT NULL
+    );
+");
+
+$db->exec("DELETE FROM events;"); // Limpia por si lo corrés dos veces
+
+$eventos = [
+    ['2025-01-15', 'Teatro Sur', 'Buenos Aires'],
+    ['2025-02-03', 'Sala Music Box', 'Rosario'],
+    ['2025-02-18', 'Club Groove', 'Cordoba'],
+    ['2025-03-05', 'Centro Cultural Norte', 'Mendoza'],
+    ['2025-03-22', 'Pub La Estación', 'La Plata'],
+    ['2025-04-10', 'Anfiteatro del Sol', 'Villa Carlos Paz'],
+    ['2025-04-28', 'Galpón 11', 'Rosario'],
+    ['2025-05-14', 'Patio del Rock', 'Mar del Plata'],
+    ['2025-05-30', 'Rock & Beer', 'Bahía Blanca'],
+    ['2025-06-12', 'Hangar Music', 'Santa Fe'],
+];
+
+$stmt = $db->prepare("INSERT INTO events (date,venue,city) VALUES (:f,:l,:c)");
+
+foreach ($eventos as $e) {
+    $stmt->bindValue(':f', $e[0]);
+    $stmt->bindValue(':l', $e[1]);
+    $stmt->bindValue(':c', $e[2]);
     $stmt->execute();
 }
 

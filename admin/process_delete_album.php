@@ -1,6 +1,6 @@
 <?php
 session_start();
-require_once "../types/album.php";
+require_once "../types/Album.php";
 
 // Validar que sea admin
 if (!isset($_SESSION["user"]) || $_SESSION["user"]["role"] !== "admin") {
@@ -8,28 +8,29 @@ if (!isset($_SESSION["user"]) || $_SESSION["user"]["role"] !== "admin") {
     exit;
 }
 
-$id = $_GET["id"] ?? null;
+// Validar ID por POST
+$id = $_POST["id"] ?? null;
 if (!$id) {
     header("Location: ../index.php?view=admin_albums&error=Missing album ID");
     exit;
 }
 
-$albumModel = new Album();
-$album = $albumModel->getById((int)$id);
-
+// Traer album
+$album = Album::getById((int)$id);
 if (!$album) {
     header("Location: ../index.php?view=admin_albums&error=Album not found");
     exit;
 }
 
-// Si tiene cover, opcional: eliminar archivo físico
+// Eliminar archivo de cover si existe
 $coverPath = $album->getCoverPath();
 if ($coverPath && file_exists("../$coverPath")) {
     unlink("../$coverPath");
 }
 
 // Eliminar registro
-$albumModel->delete((int)$id);
+$album->delete();
 
+// Redirigir con ok
 header("Location: ../index.php?view=admin_albums&ok=1");
 exit;

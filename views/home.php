@@ -13,11 +13,11 @@
     $page = isset($_GET['p']) ? max(1, intval($_GET['p'])) : 1;
     $offset = ($page - 1) * $perPage;
 
-    $total = $db->querySingle("SELECT COUNT(*) FROM eventos");
+    $total = $db->querySingle("SELECT COUNT(*) FROM events");
 
     $query = $db->prepare("
-        SELECT * FROM eventos
-        ORDER BY fecha
+        SELECT * FROM events
+        ORDER BY date
         LIMIT :limit OFFSET :offset
     ");
 

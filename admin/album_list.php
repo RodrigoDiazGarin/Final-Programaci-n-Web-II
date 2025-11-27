@@ -24,9 +24,14 @@ $albums = Album::getAll();
                     <td><?= htmlspecialchars($album->getReleaseDate()) ?></td>
                     <td>
                         <a href="index.php?view=album_form&id=<?= $album->getId() ?>" class="btn btn-sm btn-primary">Edit</a>
-                        <a href="process_delete_album.php?id=<?= $album->getId() ?>" class="btn btn-sm btn-danger"
-                            onclick="return confirm('Are you sure?');">Delete</a>
+
+                        <form action="process_delete_album.php" method="POST" style="display:inline;">
+                            <input type="hidden" name="id" value="<?= $album->getId() ?>">
+                            <button type="submit" class="btn btn-sm btn-danger"
+                                onclick="return confirm('Are you sure?');">Delete</button>
+                        </form>
                     </td>
+
                 </tr>
             <?php endforeach; ?>
         </tbody>

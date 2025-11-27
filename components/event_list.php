@@ -13,14 +13,14 @@
             <tr style="height: 50px;">
                 <!-- Fecha -->
                 <td class="fw-semibold">
-                    <?= date("d/m/Y", strtotime($row['fecha'])) ?>
+                    <?= date("d/m/Y", strtotime($row['date'])) ?>
                 </td>
 
                 <!-- Ciudad + Venue -->
                 <td>
-                    <span class="fw-bold"><?= htmlspecialchars($row['ciudad']) ?></span><br>
+                    <span class="fw-bold"><?= htmlspecialchars($row['city']) ?></span><br>
                     <span class="text-muted" style="font-size: 0.85rem;">
-                        <?= htmlspecialchars($row['lugar']) ?>
+                        <?= htmlspecialchars($row['venue']) ?>
                     </span>
                 </td>
             </tr>

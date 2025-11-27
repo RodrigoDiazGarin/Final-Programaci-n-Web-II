@@ -43,6 +43,13 @@ $base = "index.php";
                     <a class="nav-link <?= ($view === 'contact') ? 'active' : '' ?>"
                         href="<?= $base ?>?view=contact">Contacto</a>
                 </li>
+                <?php if ($usuario && $usuario["role"] === "admin"): ?>
+                    <li class="nav-item">
+                        <a class="nav-link <?= ($view === 'album_list') ? 'active' : '' ?>"
+                            href="<?= $base ?>?view=album_list">Admin Albums</a>
+                    </li>
+                <?php endif; ?>
+
             </ul>
 
             <!-- DERECHA: LOGIN O PERFIL -->

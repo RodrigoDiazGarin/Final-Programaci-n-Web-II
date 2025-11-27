@@ -13,8 +13,14 @@ $error = $_GET["error"] ?? false;
 $protectedViews = ['welcome', 'profile', 'admin', 'admin_dashboard', 'albums'];
 $blockedForLogged = ['login', 'register'];
 
+// Si es una vista de admin
+if (in_array($view, ['album_list', 'album_form'])) {
+    $viewFile = "admin/{$view}.php";
+} else {
+    $viewFile = "views/{$view}.php";
+}
+
 // 3) Validar si existe la vista
-$viewFile = "views/$view.php";
 $viewExists = file_exists($viewFile);
 
 // 4) Si NO existe → mandar a home (o a un 404 real si querés)
